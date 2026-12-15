@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictator — Daily Doodle</title>
+<style>
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+         background: #09080a; color: #fff1d6; text-align: center }
+  main { padding: 2rem 0 }
+  h1 { font: normal clamp(2.4rem, 7vw, 4rem) Georgia, serif; margin: 0; letter-spacing: -.05em }
+  small { font: 11px monospace; letter-spacing: .3em; color: #ff343f }
+  img { display: block; width: min(92vw, 62vh, 540px); margin: 2rem auto }
+  footer { font: italic 1rem Georgia, serif; color: #c1afa1 }
+</style>
+<main>
+  <h1>Dictator</h1>
+  <small>DAILY DOODLE</small>
+  <img src="output/doodle.svg" alt="Today's ASCII engraving and day number">
+  <footer>From zatvor to Dictator.</footer>
+</main>
+<script>
+  if (location.hostname.endsWith('.github.io')) {
+    const img = document.querySelector('main img');
+    const fallback = img.getAttribute('src');
+    const raw = 'https://raw.githubusercontent.com/zatvor-rar/dictator-daily-doodle/main/output/doodle.svg';
+    const moscow = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
+    const interval = 15 * 60 * 1000;
+    let timer;
+
+    img.addEventListener('error', () => {
+      if (img.getAttribute('src') !== fallback) img.src = fallback;
+    });
+
+    function refresh() {
+      const now = Date.now();
+      const url = `${raw}?date=${moscow.format(now)}&slot=${Math.floor(now / interval)}`;
+      if (img.src !== url) img.src = url;
+
+      // Quarter-hour boundaries include midnight in Moscow.
+      clearTimeout(timer);
+      timer = setTimeout(refresh, interval - now % interval);
+    }
+
+    refresh();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refresh();
+    });
+    window.addEventListener('online', refresh);
+  }
+</script>
+</html>
